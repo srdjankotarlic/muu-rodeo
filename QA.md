@@ -16,3 +16,14 @@ Verification limits: mobile layouts and pointer-button behavior are tested in br
 ## Audio fix 3.0.1
 
 Removed the looping wind/noise source entirely. Audio initialization now creates only the gain routing, without starting an oscillator or buffer. Cow, cable, capture and countdown effects remain event-triggered.
+
+## Phone access and controls 3.1.0
+
+- Sites confirms the existing game audience is public. The shared URL opens directly without an account or installation.
+- 19 deterministic tests pass, including seven gesture cases: single-pointer throw, competing touches, thumb takeover, independent cancellation, pause reset, cooldown and cable switching.
+- In a 390×844 browser frame, one-pointer hold/release catches a middle-lane standard cow for 83; a second hold/release completes DMX for +553, totaling 636 with 2 throws / 2 hits. The XLR moo pause is 0.6 seconds.
+- Observed 75 FPS in this desktop-hosted mobile frame; this is not a measurement from a physical phone.
+- Portrait cattle recycle outside the visible field rather than running to the desktop world's ±20 boundary. The same eight animals are retained.
+- Portrait and 844×390 landscape home/game screens were visually inspected. The home screen explains direct browser play and includes a public-link share action. The native share sheet itself remains device-dependent.
+- Online navigation now requests current HTML first; offline navigation retains the precached fallback. No automatic reload interrupts a round.
+- Physical iPhone/Android touch, audio, installation and device FPS remain unverified.

@@ -1,4 +1,4 @@
-# MUU. — Кабловски родео 3.0
+# MUU. — Кабловски родео 3.1
 
 Play online: https://muu-cable-rodeo.kotagimna.chatgpt.site
 
@@ -31,14 +31,16 @@ The catch count records unique XLR catches. The results screen also shows how ma
 
 ## Phone controls and installation
 
-Drag the aim on the ranch with one finger. Hold the large **БАЦИ** button with the other thumb and release it in the green zone. You may also position the aim first, then use the button. Aim and fire use separate pointer IDs so the firing thumb does not move the aim. Both portrait and landscape layouts include safe-area spacing. Auto and FPS modes use contact shadows on touch devices; HD enables real-time shadows.
+For one-finger play, hold on the ranch, drag to aim ahead of the cow, then release in the green zone. Alternatively, drag the aim on the ranch with one finger. Hold the large **БАЦИ** button with the other thumb and release it in the green zone. You may also position the aim first, then use the button. Aim and fire use separate pointer IDs so the firing thumb does not move the aim. In portrait play, cattle return just beyond the visible ranch edges instead of spending long stretches far off screen. Both portrait and landscape layouts include safe-area spacing. Auto and FPS modes use contact shadows on touch devices; HD enables real-time shadows.
 
 Open the public link in Safari on iPhone or Chrome on Android. No store download or account is needed. Optionally add it to the home screen:
 
 - iPhone: Safari → Share → Add to Home Screen → Open as Web App → Add.
 - Android: Chrome menu → Install / Add to Home screen.
 
-The service worker is versioned by the built asset hash and caches the game, icons and local fonts after the first successful online load. Offline availability depends on the browser keeping its site storage.
+The home screen includes a share-game button that sends the public URL without testing flags. Pausing or leaving the app cancels active gestures, preventing delayed throws when returning.
+
+The service worker is versioned by the built asset hash and caches the game, icons and local fonts after the first successful online load. Online navigation checks the network first so a returning player can receive the current game; offline navigation falls back to the cached game. Offline availability depends on the browser keeping its site storage.
 
 ## Scores
 
