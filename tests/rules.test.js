@@ -6,7 +6,7 @@ test('a moving cow leaves the old landing point; leading the shot succeeds',()=>
  assert.equal(impactCow([cow],{x:0,z:1},catchRadius(.75),'xlr',null),null);
  assert.equal(impactCow([cow],{x:5*duration,z:1},catchRadius(.75),'xlr',null),cow);
 });
-test('iDMX only completes the currently tethered animal',()=>{
+test('DMX only completes the currently tethered animal',()=>{
  const cows=[{id:1,x:0,z:0,state:'free'},{id:2,x:0,z:0,state:'tethered'}];
  assert.equal(impactCow(cows,{x:0,z:0},.78,'dmx',2)?.id,2);
  assert.equal(impactCow(cows,{x:0,z:0},.78,'dmx',1),null);

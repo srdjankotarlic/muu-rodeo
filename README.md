@@ -6,7 +6,7 @@ A 60-second first-person cable rodeo for macOS, iPhone and Android browsers. The
 
 ## Play
 
-Catch as many cattle as possible in 60 seconds. Lead a running cow and release your cable in the green power zone. XLR scores immediately. The cow stops briefly, opens its mouth and moos, then starts resisting. iDMX is automatically prepared. Attach it to the same animal for a much larger bonus and glowing horns. Choose XLR again to move on to another cow if you prefer collecting single-cable catches.
+Catch as many cattle as possible in 60 seconds. Lead a running cow and release your cable in the green power zone. XLR scores immediately. The cow stops briefly, opens its mouth and moos, then starts resisting. DMX is automatically prepared. Attach it to the same animal for a much larger bonus and glowing horns. Choose XLR again to move on to another cow if you prefer collecting single-cable catches.
 
 XLR points stay when a cow escapes. Misses and escapes break the streak, but no longer subtract earned points. Each animal can earn XLR points only once per pass through the arena; repeatedly catching an escaped animal does not farm points. Successfully completed catches reset the cable to XLR. More catches and a higher score progressively increase running speed and difficulty.
 
@@ -17,7 +17,7 @@ XLR points stay when a cow escapes. Misses and escapes break the streak, but no 
 | Standard cow, XLR only | 50 | 83 | 125 |
 | Standard cow, both cables, quick and perfect | 385 total | 636 total | 963 total |
 
-Fast runners have a base value of 180 and golden cows 300, compared with 100 for ordinary cows. XLR pays half the base value, multiplied by distance (1× / 1.65× / 2.5×). iDMX pays an additional 2.5× base, plus 50 for a quick finish and 35 for a perfect swing, multiplied by distance and the current streak multiplier. Every three additional consecutive double-cable catches adds 0.5× to the multiplier, up to 3×. The streak window is 10 seconds.
+Fast runners have a base value of 180 and golden cows 300, compared with 100 for ordinary cows. XLR pays half the base value, multiplied by distance (1× / 1.65× / 2.5×). DMX pays an additional 2.5× base, plus 50 for a quick finish and 35 for a perfect swing, multiplied by distance and the current streak multiplier. Every three additional consecutive double-cable catches adds 0.5× to the multiplier, up to 3×. The streak window is 10 seconds.
 
 The catch count records unique XLR catches. The results screen also shows how many were finished with both cables.
 
@@ -25,7 +25,7 @@ The catch count records unique XLR catches. The results screen also shows how ma
 
 - Mouse: aim ahead of the cow.
 - Hold / release left click: swing / throw.
-- 1 / 2: choose XLR / iDMX. Q, Tab or right click switches.
+- 1 / 2: choose XLR / DMX. Q, Tab or right click switches.
 - Space: alternative hold / release to throw.
 - Esc / P: pause. M: sound. F: full screen. G: Auto / FPS / HD graphics.
 
@@ -62,6 +62,6 @@ The Mac bundle is in `release/Muu Rodeo-darwin-arm64/Muu Rodeo.app`. Sites hosti
 
 ## Credits
 
-Original game concept: the user's XLR / iDMX rodeo brief. All game models, textures, animations and sounds are original and procedural. Manrope and Oswald are bundled under the SIL Open Font License; see `public/licenses`. Three.js and Electron retain their dependency licenses.
+Original game concept: the user's XLR / DMX rodeo brief. All game models, textures, animations and sounds are original and procedural. Manrope and Oswald are bundled under the SIL Open Font License; see `public/licenses`. Three.js and Electron retain their dependency licenses.
 
 Mild AV humor was inspired by general soundcheck, mute and patch-cable themes in these discussions; in-game lines are newly written: [live-sound fader jokes](https://www.reddit.com/r/livesound/comments/1h7zwi6/) and [audio / lighting banter](https://www.reddit.com/r/lightingdesign/comments/1m52053/). Version 1 consulted [COWRENA](https://reckall.itch.io/cowrena) and [Loopin’ Lassos](https://teaisfortoby.itch.io/loopin-lassos) as lasso references; no game code or assets were copied.

@@ -1,7 +1,7 @@
 # MUU 3.0 QA — 23 October 2026
 
 - 12 deterministic tests cover moving-target interception, cable identity, depth-lane misses, charge quality, 60-second duration, distance scoring, first/second cable rewards, difficulty growth and cap, escape drain, name sanitation, result sorting/deduplication and the top-20 limit.
-- A full-speed manual round verifies XLR +50 immediately and a quick, perfect iDMX +335, for 385 total on a near standard cow.
+- A full-speed manual round verifies XLR +50 immediately and a quick, perfect DMX +335, for 385 total on a near standard cow.
 - The 390×844 mobile layout is visually inspected. Aim positioning followed by the separate large BACI button launches a cable without moving the aim to the button.
 - In that mobile QA round, a middle-lane XLR hit immediately pays 83, the cow's velocity becomes 0 during its 0.6-second moo pause, and its jaw animation is nonzero.
 - After the cow escapes, the 83 XLR points remain. The 60-second round ends and shows 1 XLR / 0 dual catches / 83 points.
