@@ -1,52 +1,50 @@
-# MUU. — Кабловски родео 2.0
+# MUU. — Кабловски родео 3.0
 
-A local first-person arcade game for macOS (Apple Silicon), built with Three.js, Vite and Electron. All models, textures, animation, sound and fonts are bundled. No account, API key or internet connection is required.
+Play online: https://muu-cable-rodeo.kotagimna.chatgpt.site
+
+A 60-second first-person cable rodeo for macOS, iPhone and Android browsers. The desktop build works without a server. The public web build is a PWA with bundled assets, local records and an offline cache after the first successful online load.
 
 ## Play
 
-Open **Muu Rodeo.app**. **У СЕДЛО** starts the 90-second arcade round; **Пробни круг** starts untimed training at 85% starting speed.
+Catch as many cattle as possible in 60 seconds. Lead a running cow and release your cable in the green power zone. XLR scores immediately. The cow stops briefly, opens its mouth and moos, then starts resisting. iDMX is automatically prepared. Attach it to the same animal for a much larger bonus and glowing horns. Choose XLR again to move on to another cow if you prefer collecting single-cable catches.
 
-1. Aim ahead of a running cow. The thrown cable travels to a fixed landing point; it does not track the animal.
-2. Hold left click to swing. Release in the green zone (52–100% power) for the best loop. Weak and overcharged throws have a smaller catch area.
-3. XLR catches the cow and makes it moo. iDMX is automatically prepared.
-4. Keep tracking the cow to reduce cable tension and slow its escape. Lead the cow and throw iDMX before the escape meter empties.
-5. Both cables wrap around the cow, its horns light up, and points are awarded. XLR is prepared for the next catch.
-
-The initial herd moves about 3–5 times faster than version 1. Speed rises by up to 85% over the round, with a new tempo every 20 seconds. Cows weave, runners move faster, and a caught animal continues resisting instead of standing still.
+XLR points stay when a cow escapes. Misses and escapes break the streak, but no longer subtract earned points. Each animal can earn XLR points only once per pass through the arena; repeatedly catching an escaped animal does not farm points. Successfully completed catches reset the cable to XLR. More catches and a higher score progressively increase running speed and difficulty.
 
 ## Points
 
-| Action | Points |
-| --- | --- |
-| Standard cow | 100 base |
-| Fast runner | 180 base |
-| Golden cow | 300 base |
-| Finish with over 2 seconds left on the escape meter | +50 |
-| Finish with a perfect swing | +35 |
-| Catch in the far lane | +40 |
-| Each 3 additional consecutive catches | +0.5× multiplier, up to 3× |
-| Miss | −25, minimum total score 0 |
-| Tethered cow escapes | −50, minimum total score 0 |
+| Catch | Near lane | Middle lane | Far lane |
+| --- | --- | --- | --- |
+| Standard cow, XLR only | 50 | 83 | 125 |
+| Standard cow, both cables, quick and perfect | 385 total | 636 total | 963 total |
 
-The streak lasts 10 seconds between completed catches. A miss or escape breaks it. Training does not overwrite the arcade high score. The high score is saved immediately after each successful arcade catch.
+Fast runners have a base value of 180 and golden cows 300, compared with 100 for ordinary cows. XLR pays half the base value, multiplied by distance (1× / 1.65× / 2.5×). iDMX pays an additional 2.5× base, plus 50 for a quick finish and 35 for a perfect swing, multiplied by distance and the current streak multiplier. Every three additional consecutive double-cable catches adds 0.5× to the multiplier, up to 3×. The streak window is 10 seconds.
 
-## Controls
+The catch count records unique XLR catches. The results screen also shows how many were finished with both cables.
 
-| Control | Action |
-| --- | --- |
-| Mouse | Aim / lead |
-| Hold and release left click | Swing / throw |
-| 1 / 2 | Select XLR / iDMX manually |
-| Q / Tab / right click | Switch cables |
-| Hold and release Space | Alternative swing / throw |
-| Esc / P | Pause / resume |
-| M | Mute |
-| F | Full screen |
-| G / AUTO button | Cycle Auto / FPS / HD graphics |
+## Desktop controls
 
-Auto starts at a maximum render scale of 1.25 and reduces resolution if sustained measured FPS is below 54. FPS mode uses a maximum scale of 1.0. HD uses up to 1.6. All modes retain the same simulation, hit detection and scoring. The FPS counter is visible in the top bar. Leaving the window pauses the round.
+- Mouse: aim ahead of the cow.
+- Hold / release left click: swing / throw.
+- 1 / 2: choose XLR / iDMX. Q, Tab or right click switches.
+- Space: alternative hold / release to throw.
+- Esc / P: pause. M: sound. F: full screen. G: Auto / FPS / HD graphics.
 
-## Develop
+## Phone controls and installation
+
+Drag the aim on the ranch with one finger. Hold the large **БАЦИ** button with the other thumb and release it in the green zone. You may also position the aim first, then use the button. Aim and fire use separate pointer IDs so the firing thumb does not move the aim. Both portrait and landscape layouts include safe-area spacing. Auto and FPS modes use contact shadows on touch devices; HD enables real-time shadows.
+
+Open the public link in Safari on iPhone or Chrome on Android. No store download or account is needed. Optionally add it to the home screen:
+
+- iPhone: Safari → Share → Add to Home Screen → Open as Web App → Add.
+- Android: Chrome menu → Install / Add to Home screen.
+
+The service worker is versioned by the built asset hash and caches the game, icons and local fonts after the first successful online load. Offline availability depends on the browser keeping its site storage.
+
+## Scores
+
+After a timed round, enter a name and save it to the top-20 table. Records are **local to the current device and browser**; the web build does not send names or scores to a shared server. Results may be shared with the native share sheet or copied as text. Training does not alter the 60-second high score. Earlier 90-second records remain in their old storage key and are not mixed into the 60-second game.
+
+## Development
 
 ```sh
 npm ci
@@ -58,14 +56,12 @@ npm run desktop
 npm run package:mac
 ```
 
-The Mac bundle is written to `release/Muu Rodeo-darwin-arm64/Muu Rodeo.app`. `src/main.js` owns state/input/flight, `src/rules.js` owns deterministic rules, `src/models.js` owns procedural models and scenery, and `src/audio.js` owns synthesized audio. The read-only `window.muu.getState()` and canvas `data-playtest` attribute expose diagnostics. The `leadX` / `leadY` diagnostic coordinates are for QA only, not a player auto-aim feature.
+`src/main.js` owns input, game state and flight; `src/rules.js` owns scoring, distance and difficulty; `src/leaderboard.js` owns local results; `src/models.js` owns models and animations; `src/audio.js` synthesizes sounds. Browser diagnostics are read-only via `window.muu.getState()` and canvas `data-playtest`. `tests/mobile-preview.html` provides 390×844 and landscape QA frames on the development server only.
 
-## Rendering changes in 2.0
-
-Static scenery is merged by material. Each cow's non-articulated surfaces are baked into textured vertex-color meshes; knee and shoulder pivots remain animated. GPU geometry uses a smaller shared sphere. Cable buffers and segment transforms are reused. Catch particles use a fixed-size buffer and one draw call. Full-screen bloom and eight dynamic point lights have been replaced by emissive horns and a local additive sprite. Hands have smaller continuous glove palms, curved articulated fingers, stitched cuffs and a correctly scaled XLR connector.
+The Mac bundle is in `release/Muu Rodeo-darwin-arm64/Muu Rodeo.app`. Sites hosting uses `.openai/hosting.json` and the installed Sites workflow helper. Credentials are not stored in the repository.
 
 ## Credits
 
-The two-cable audio/lighting rodeo concept comes from the user's brief. The implementation and art are original. Related game references consulted for version 1: [COWRENA](https://reckall.itch.io/cowrena) and [Loopin’ Lassos](https://teaisfortoby.itch.io/loopin-lassos). No third-party game code or assets were copied.
+Original game concept: the user's XLR / iDMX rodeo brief. All game models, textures, animations and sounds are original and procedural. Manrope and Oswald are bundled under the SIL Open Font License; see `public/licenses`. Three.js and Electron retain their dependency licenses.
 
-Manrope and Oswald use the SIL Open Font License; licenses are in `public/licenses`. Three.js and Electron retain their dependency licenses. The Mac app is signed ad hoc for local use.
+Mild AV humor was inspired by general soundcheck, mute and patch-cable themes in these discussions; in-game lines are newly written: [live-sound fader jokes](https://www.reddit.com/r/livesound/comments/1h7zwi6/) and [audio / lighting banter](https://www.reddit.com/r/lightingdesign/comments/1m52053/). Version 1 consulted [COWRENA](https://reckall.itch.io/cowrena) and [Loopin’ Lassos](https://teaisfortoby.itch.io/loopin-lassos) as lasso references; no game code or assets were copied.

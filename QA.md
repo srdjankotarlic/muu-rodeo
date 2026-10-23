@@ -1,26 +1,14 @@
-# Version 2.0 QA — 23 October 2026
+# MUU 3.0 QA — 23 October 2026
 
-## Render measurements
+- 12 deterministic tests cover moving-target interception, cable identity, depth-lane misses, charge quality, 60-second duration, distance scoring, first/second cable rewards, difficulty growth and cap, escape drain, name sanitation, result sorting/deduplication and the top-20 limit.
+- A full-speed manual round verifies XLR +50 immediately and a quick, perfect iDMX +335, for 385 total on a near standard cow.
+- The 390×844 mobile layout is visually inspected. Aim positioning followed by the separate large BACI button launches a cable without moving the aim to the button.
+- In that mobile QA round, a middle-lane XLR hit immediately pays 83, the cow's velocity becomes 0 during its 0.6-second moo pause, and its jaw animation is nonzero.
+- After the cow escapes, the 83 XLR points remain. The 60-second round ends and shows 1 XLR / 0 dual catches / 83 points.
+- Entering “AV proba” and saving creates the correct leaderboard row with 83 points, 1 XLR and 0 dual catches; the save button disables to prevent duplicate submission.
+- Names/results are stored only on the current device/browser, not globally shared.
+- The public site loads at https://muu-cable-rodeo.kotagimna.chatgpt.site without an owner sign-in screen.
+- Build outputs include local fonts, 192/512 icons, Apple touch icon, a web manifest, hashed JS chunks and a service worker with a complete precache list.
+- Desktop rendering keeps the prior geometry batching and allocation-free cable and particle buffers. Touch Auto/FPS modes omit real-time shadow passes, retaining contact shadows; HD can re-enable them.
 
-Same in-app browser viewport, 600 × 724, DPR 1, original and updated practice scenes:
-
-| Metric | Version 1 | Version 2 |
-| --- | --- | --- |
-| Draw calls per frame, including shadow passes | 910 | 197–200 |
-| Triangles per frame, including shadow passes | 643,182 | about 194,000–203,000 |
-| Observed refresh | about 75 FPS | about 75 FPS |
-
-This is approximately 78% fewer draw calls and 69% fewer triangles in the representative comparison. The small viewport remained around the same displayed refresh; these measurements do not establish an FPS speedup on every machine or at larger window sizes. The desktop build includes a visible FPS meter and user-selectable graphics profiles.
-
-## Verification
-
-- `npm test`: 7 deterministic rule tests pass. These cover fixed landing versus moving targets, iDMX target identity, depth-lane misses, swing quality, score bonuses and multiplier cap, bounded difficulty ramp, and tension-dependent escape drain.
-- `npm run build`: passes with separate Three.js and game chunks.
-- `npm audit`: 0 reported vulnerabilities.
-- Manual browser playtest: a led XLR throw catches a running cow; cable automatically switches to iDMX; a second led throw finishes the catch, lights horns, returns to XLR and awards 185 points (100 base + 50 quick + 35 perfect).
-- The same complete catch succeeds in the full-speed timed arcade round.
-- A deliberate miss reduces 185 points to 160 and breaks the streak.
-- The updated models, cable swing, projectile loop, two neck wraps and floating score are visually inspected.
-- Full timed round: tempo reaches V, remaining time reaches 0, results show 185 points / 1 cow / 100% accuracy / new record 185.
-- The saved record appears on the home screen after the round.
-- A deliberately uncompleted XLR catch escapes, increments the escape counter and returns the selected cable to XLR; the total score remains clamped at 0.
+Verification limits: mobile layouts and pointer-button behavior are tested in browser frames, not on physical iPhone/Android hardware. Actual phone FPS, Safari audio output and installation/offline behavior still need a physical-device check. No universal phone performance guarantee is implied.
