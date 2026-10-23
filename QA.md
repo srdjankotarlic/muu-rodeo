@@ -12,3 +12,7 @@
 - Desktop rendering keeps the prior geometry batching and allocation-free cable and particle buffers. Touch Auto/FPS modes omit real-time shadow passes, retaining contact shadows; HD can re-enable them.
 
 Verification limits: mobile layouts and pointer-button behavior are tested in browser frames, not on physical iPhone/Android hardware. Actual phone FPS, Safari audio output and installation/offline behavior still need a physical-device check. No universal phone performance guarantee is implied.
+
+## Audio fix 3.0.1
+
+Removed the looping wind/noise source entirely. Audio initialization now creates only the gain routing, without starting an oscillator or buffer. Cow, cable, capture and countdown effects remain event-triggered.
