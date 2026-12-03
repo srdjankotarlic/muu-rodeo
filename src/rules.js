@@ -6,6 +6,23 @@ export function xlrAward(base,z){return Math.round(base*.5*distanceMultiplier(z)
 export function flightTime(charge,z){return .26+Math.min(1,Math.max(0,(-z+1)/14))*.14+(charge<.5?.07:0);}
 export function throwQuality(charge){return charge>=.52&&charge<=1?'perfect':charge<.52?'weak':'over';}
 export function catchRadius(charge){return throwQuality(charge)==='perfect'?.78:.48;}
-export function impactCow(cows,landing,radius,type,targetId){let best=null,distance=Infinity;for(const c of cows){if(type==='xlr'&&(c.state!=='free'||targetId!==null))continue;if(type==='dmx'&&(c.id!==targetId||c.state!=='tethered'))continue;const dx=landing.x-c.x,dz=landing.z-c.z,d=Math.hypot(dx/(radius+.32),dz/(radius*.62+.22));if(d<=1&&d<distance){best=c;distance=d;}}return best;}
+export function impactCow(cows, landing, radius, type, targetId, frameFraction=1) {
+ let best = null;
+ let closest = Infinity;
+ for (const cow of cows) {
+  if (type === 'xlr' && (cow.state !== 'free' || targetId !== null)) continue;
+  if (type === 'dmx' && (cow.id !== targetId || cow.state !== 'tethered')) continue;
+  // A cow recycling beyond the fence never crosses the field in one frame.
+  if (cow.recycled && frameFraction < 1) continue;
+  const x = (cow.previousX ?? cow.x) * (1 - frameFraction) + cow.x * frameFraction;
+  const z = (cow.previousZ ?? cow.z) * (1 - frameFraction) + cow.z * frameFraction;
+  const distance = Math.hypot((landing.x - x) / (radius + .32), (landing.z - z) / (radius * .62 + .22));
+  if (distance <= 1 && distance < closest) {
+   best = cow;
+   closest = distance;
+  }
+ }
+ return best;
+}
 export function award({base,combo,remainingEscape,perfect,distance}){const multiplier=1+Math.min(4,Math.floor((combo-1)/3))*.5,quick=remainingEscape>2?50:0,precision=perfect?35:0,range=distanceMultiplier(-distance);return {points:Math.round((base*2.5+quick+precision)*range*multiplier),multiplier,quick,precision,range};}
 export function escapeDrain(tracking,tension,difficultyValue){return (tracking?.63:1.4)*(1+(difficultyValue-1)*.30)*(tension>.8?1.25:1);}
