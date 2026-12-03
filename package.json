@@ -1,6 +1,6 @@
 {
   "name": "muu-rodeo",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "private": true,
   "description": "XLR & DMX cable rodeo — a first-person ranch arcade game",
   "main": "electron.cjs",

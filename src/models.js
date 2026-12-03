@@ -148,22 +148,6 @@ export function makeCow(index=0){
  combine(head,new Set([...horns,jaw,...brows]),atlas);combine(body,new Set([head,tail,wrapX,wrapD,...legs]),atlas);
  return {root,body,head,jaw,brows,legs,tail,hit,ring,hornMat,horns,aura,wrapX,wrapD,index,id:index,state:'free',seed:index*.91,dir:index%2?1:-1,x:0,z:0,baseZ:0,speed:runner?4.5+index*.12:2.7+index*.17,escape:4.2,celebrate:0,runner,golden,basePoints:golden?300:runner?180:100,phase:0};
 }
-export function makeHands(camera){
- const group=new T.Group();camera.add(group);const glove=mat('#37322c'),pad=mat('#514535'),seam=mat('#a39577'),skin=mat('#ba896b'),denim=mat('#46564a'),cuff=mat('#332c25'),metal=mat('#b3b9b4',{metalness:.8,roughness:.24}),black=mat('#141d18',{roughness:.5}),green=mat('#cfe581'),cyan=mat('#67dfeb');
- function palmShape(){const s=new T.Shape();s.moveTo(-.070,-.13);s.bezierCurveTo(-.095,-.05,-.096,.035,-.073,.075);s.quadraticCurveTo(0,.10,.071,.065);s.bezierCurveTo(.093,.005,.093,-.075,.055,-.14);s.closePath();const g=new T.ExtrudeGeometry(s,{depth:.064,bevelEnabled:true,bevelThickness:.018,bevelSize:.015,bevelSegments:3,steps:1,curveSegments:8});g.translate(0,0,-.025);return g;}
- function hand(side){const h=new T.Group();h.position.set(side*.54,-.40,-1.15);h.rotation.set(.13,side*.2,side*-.22);group.add(h);
- tapered(h,[[0,-.64,-.12],[0,-.47,-.089],[0,-.30,-.066],[0,-.17,-.045]],[.128,.119,.107,.087],denim,10,14);
- tube(h,[[side*.052,-.59,-.011],[side*.057,-.40,.018],[side*.044,-.26,.028],[side*.035,-.205,.032]],.0016,seam);const wrist=new T.Mesh(new T.CylinderGeometry(.083,.088,.10,14),cuff);wrist.position.set(0,-.17,-.045);h.add(wrist);
- const palm=new T.Mesh(palmShape(),glove);h.add(palm);
- for(let i=0;i<4;i++){const x=-.061+i*.041,y=.038-(i===3?.018:0);tapered(h,[[x,y-.035,-.024],[x,y+.045,-.051],[x,y+.078,-.011],[x,y+.050,.038],[x,y+.01,.040]],[.023,.024,.022,.019,.012],skin,14,8);ell(h,skin,[x,y+.073,.003],[.020,.022,.015]);tube(h,[[x-.014,y+.061,.026],[x,y+.064,.029],[x+.014,y+.057,.026]],.0016,seam);}
- tapered(h,[[-side*.066,-.09,.018],[-side*.10,-.048,.05],[-side*.069,.012,.075],[-side*.025,.024,.066]],[.033,.031,.026,.015],skin,16,9);
- tube(h,[[-.066,-.106,.055],[0,-.12,.066],[.062,-.102,.055]],.002,seam);ell(h,pad,[0,-.061,.047],[.060,.061,.020]); for(let i=0;i<4;i++)ell(h,pad,[-.062+i*.041,.036,.047],[.019,.027,.018]);tube(h,[[-.056,-.025,.064],[-.065,-.07,.066],[-.044,-.12,.063]],.0016,seam);tube(h,[[.055,-.025,.064],[.064,-.065,.066],[.042,-.12,.063]],.0016,seam);for(let i=0;i<5;i++)cube(h,seam,[-.045+i*.022,-.166,.08],[.009,.002,.002]);combine(h);return h;}
- const left=hand(-1),right=hand(1);const coil=new T.Group();coil.position.set(0,-.016,-.09);coil.rotation.y=-.1;left.add(coil);
- for(let i=0;i<4;i++){const t=new T.Mesh(new T.TorusGeometry(.138+i*.005,.008,7,44),black);t.position.z=i*.016;t.scale.set(1,1.22,1);t.rotation.z=-.20;coil.add(t);}cube(coil,glove,[0,.165,.025],[.055,.06,.08]);combine(coil);
- const plug=new T.Group();plug.position.set(.012,.082,-.074);plug.rotation.x=-.4;right.add(plug);
- const connector=new T.Mesh(new T.CylinderGeometry(.028,.028,.13,18),metal);plug.add(connector);const base=new T.Mesh(new T.CylinderGeometry(.027,.017,.07,14),black);base.position.y=-.095;plug.add(base);const band=new T.Mesh(new T.CylinderGeometry(.029,.029,.018,18),green);band.position.y=-.035;plug.add(band);for(let i=0;i<3;i++){const pin=new T.Mesh(new T.CylinderGeometry(.003,.003,.015,6),metal);pin.position.set(Math.cos(i*Math.PI*2/3)*.013,.072,Math.sin(i*Math.PI*2/3)*.013);plug.add(pin);}cube(plug,metal,[.029,.018,0],[.009,.03,.018]);for(let i=0;i<4;i++){const grip=new T.Mesh(new T.TorusGeometry(.025,.0018,4,18),black);grip.rotation.x=Math.PI/2;grip.position.y=-.074-i*.011;plug.add(grip);}
- return {group,left,right,coil,band,green,cyan};
-}
 // A deformable tube shares the rings between segments, so the cable bends without gaps.
 const cableSides = 8;
 const ringCos = Array.from({length:cableSides}, (_,i) => Math.cos(i*2*Math.PI/cableSides));

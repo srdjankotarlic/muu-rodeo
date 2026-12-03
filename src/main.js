@@ -1,6 +1,7 @@
 import './style.css';
 import * as T from 'three';
-import {makeCow,makeHands,makeWorld,CableLine} from './models.js';
+import {makeCow,makeWorld,CableLine} from './models.js';
+import {makeHands} from './hands.js';
 import {RanchAudio} from './audio.js';
 import {throwHeight, impactFrameFraction, cablePull, hoofStep} from './physics.js';
 import {PointerControls} from './pointer-controls.js';
@@ -97,7 +98,7 @@ function cowAnchor(c,out=anchor){
  return c.body.localToWorld(out.set(1.12,1.99,.18));
 }
 function currentHand(out=tmp){
- return hands.right.localToWorld(out.set(.012,.082,-.074));
+ return hands.rightFeed.getWorldPosition(out);
 }
 function setPath(line,from,to,time,sag=.25,wave=0) {
  const points=line.points;
@@ -255,13 +256,55 @@ function updateCows(dt){
   animateCow(c,dt);
  }
 }
-function animateHands(dt,time){hands.group.visible=mode==='playing'||mode==='paused';if(!hands.group.visible){spinLoop.hide();spinLead.hide();return;}const halfHeight=Math.tan(T.MathUtils.degToRad(camera.fov/2))*1.25,halfWidth=halfHeight*camera.aspect;const baseY=-halfHeight*(touchMode?.43:.45),handX=halfWidth*.67,handScale=touchMode?.88:1;hands.left.scale.setScalar(handScale);hands.right.scale.setScalar(handScale);hands.left.position.x=-handX;hands.right.position.x=handX;const bob=Math.sin(time*1.5)*.006;throwKick=Math.max(0,throwKick-dt*4.5);const kick=Math.sin(throwKick*Math.PI)*.12;
- hands.left.position.y=baseY+bob;hands.right.position.y=baseY+bob+kick+(charging?Math.sin(time*17)*.012:0);hands.left.position.z=-1.25;hands.right.position.z=-1.25-kick*.7;hands.right.rotation.z=-.22+(charging?Math.sin(time*17)*.13:0);hands.right.rotation.x=.13+(charging?Math.cos(time*17)*.10:0)-kick*1.1;hands.coil.rotation.z=Math.sin(time*1.5)*.025;hands.group.position.x=T.MathUtils.damp(hands.group.position.x,mouse.x*.012,9,dt);hands.group.position.y=T.MathUtils.damp(hands.group.position.y,mouse.y*.007,9,dt);
- if(flight||retracting){spinLoop.hide();spinLead.hide();return;}
- swingAngle=(swingAngle+dt*(charging?12+Math.min(charge,1.3)*11:1.7))%(Math.PI*2);
- const phase=swingAngle;const center=anchor.set(handX,baseY+(charging?.46:.20),charging?-1.48:-1.36),rx=charging?.24+Math.min(charge,1)*.04:.14;
- const p=spinLoop.points;for(let i=0;i<p.length;i++){const a=i/(p.length-1)*Math.PI*2,s=Math.sin(a),c=Math.cos(a),w=1+Math.sin(a*3+phase)*.025;p[i].set(center.x+c*rx*w,center.y+s*rx*(charging?.24:.67)+c*rx*(charging?Math.sin(phase)*.10:0)+Math.cos(phase)*.016,center.z+s*rx*(charging?.94:.14));}spinLoop.draw();
- const attach=p[Math.floor(((phase%(Math.PI*2))/(Math.PI*2))*(p.length-1))];setPath(spinLead,leftAnchor.set(handX,baseY+.08+kick,-1.31),attach,time,.018,.002);const color=cable==='xlr'?'#111b16':'#2d6865';spinLoop.material.color.set(color);spinLead.material.color.set(color);
+function animateHands(dt,time) {
+ hands.group.visible = mode==='playing'||mode==='paused';
+ if (!hands.group.visible) {
+  spinLoop.hide();
+  spinLead.hide();
+  return;
+ }
+ const depth = 1.23;
+ const halfHeight = Math.tan(T.MathUtils.degToRad(camera.fov/2))*depth;
+ const halfWidth = halfHeight*camera.aspect;
+ const handScale = touchMode?.93:1.04;
+ swingAngle = (swingAngle+dt*(charging?12+Math.min(charge,1.3)*11:1.7))%(Math.PI*2);
+ const phase = swingAngle;
+ const breath = Math.sin(time*1.8)*.005;
+ const wrist = charging?(.4+Math.min(charge,1)*.6):0;
+ throwKick = Math.max(0,throwKick-dt*4.5);
+ const reach = Math.sin(throwKick*Math.PI)*.123;
+ const pull = target?tension:0;
+
+ hands.left.scale.setScalar(handScale);
+ hands.right.scale.setScalar(handScale);
+ hands.left.position.set(-halfWidth*.66+pull*.016,-halfHeight*.56+breath+pull*.052,-depth+.018-pull*.070);
+ hands.right.position.set(halfWidth*.63-reach*.31,-halfHeight*.54+breath+reach+wrist*Math.sin(phase)*.025,-depth-.05-reach*.86);
+ hands.left.rotation.set(.21-pull*.33,.27,.38-pull*.22);
+ hands.right.rotation.set(.28-reach*2.7+wrist*Math.cos(phase)*.17,-.34-reach*.95,-.47+wrist*Math.sin(phase)*.19+reach*1.35);
+ hands.group.position.x = T.MathUtils.damp(hands.group.position.x,mouse.x*.013,9,dt);
+ hands.group.position.y = T.MathUtils.damp(hands.group.position.y,mouse.y*.008,9,dt);
+
+ if (flight||retracting) {
+  spinLoop.hide();
+  spinLead.hide();
+  return;
+ }
+ // In camera space the loop follows the actual connector as the wrist turns.
+ currentHand(leftAnchor);
+ camera.worldToLocal(leftAnchor);
+ const center = anchor.copy(leftAnchor);
+ center.x -= .067 + wrist*Math.sin(phase)*.105;
+ center.y += .153 + wrist*(.10+Math.cos(phase)*.078);
+ center.z -= .022 + wrist*(.29+Math.sin(phase)*.061);
+ const radius = Math.min(halfWidth*.53, .133 + wrist*.135);
+ const edge = Math.max(halfWidth-radius-.022, .03);
+ center.x = clamp(center.x, -edge, edge);
+ setHoop(spinLoop,center,radius,radius*(.66-wrist*.34),radius*(.26+wrist*.59),time,.027,-.22+wrist*Math.sin(phase)*.43);
+ const attach = spinLoop.points[Math.round(spinLoop.count*.75)];
+ setPath(spinLead,leftAnchor,attach,time,.023+wrist*.036,.008);
+ const color = cable==='xlr'?'#21231f':'#32615f';
+ spinLoop.material.color.set(color);
+ spinLead.material.color.set(color);
 }
 function updateHud(){const useful=locked&&((cable==='xlr'&&!target&&locked.state==='free')||(cable==='dmx'&&locked===target));ui.reticle.classList.toggle('lock',!!useful);ui.reticle.classList.toggle('charged',charging&&throwQuality(charge)==='perfect');ui.reticle.style.transform='translate(-50%,-50%) scale('+(charging?1+Math.min(charge,1)*.18:1)+')';ui.reticle.style.left=pointer.x+'px';ui.reticle.style.top=pointer.y+'px';ui.target.style.left=pointer.x+'px';ui.target.style.top=pointer.y+'px';ui.target.textContent=locked?(locked.golden?'★ ':'')+names[locked.index]+' · XLR +'+xlrAward(locked.basePoints,locked.baseZ)+' · '+(locked.dir>0?'→':'←'):'';
  if(useful&&cable==='dmx')ui.target.textContent=names[locked.index]+' · DMX';
@@ -278,6 +321,7 @@ function update(dt, activeDelta=dt){const active=mode==='playing',ambient=mode==
  if(active||ambient||mode==='results')updateCows(dt);
  if(mode==='home'){camera.position.set(Math.sin(elapsed*.05)*.5,3.4,15.5);camera.lookAt(-1,1.6,-4);}else{camera.position.set(mouse.x*.045,3.45,14);camera.lookAt(mouse.x*.07,1.5,-3);}updateRay();
  if(active){cooldown=Math.max(0,cooldown-dt);locked=getAim();if(toastTime>0){toastTime-=dt;if(toastTime<=0)ui.toast.classList.remove('show');}if(charging)charge=Math.min(1.3,charge+dt*1.35);if(combo>0){comboTime=Math.max(0,comboTime-dt);if(comboTime===0){combo=0;updateScore();}}
+ animateHands(dt,elapsed);
  if(target) {
   const end=cowAnchor(target);
   const intended=aimLanding(shotPoint);
@@ -285,7 +329,7 @@ function update(dt, activeDelta=dt){const active=mode==='playing',ambient=mode==
   const strain=clamp(target.pull/13,0,1);
   tension=T.MathUtils.damp(tension,target.mooPause>0?.08:(tracking?.15:.55)+strain*.44,4,dt);
   if(target.mooPause<=0)target.escape-=dt*escapeDrain(tracking,tension,difficulty(playTime,caught,score));
-  hands.left.localToWorld(leftAnchor.set(0,.02,-.09));
+  hands.leftFeed.getWorldPosition(leftAnchor);
   setPath(ropeX,leftAnchor,end,elapsed,.07+(1-tension)*.57,.012+strain*.11);
   target.ring.material.color.set(tracking?'#dcf57d':'#f3b77b');
   if(target.escape<=0)escapeCow();
@@ -338,7 +382,7 @@ function update(dt, activeDelta=dt){const active=mode==='playing',ambient=mode==
  if(!active&&mode!=='paused'){ropeX.hide();ropeD.hide();landingLoop.hide();}
  if(mode!=='paused'){let dirty=false;for(let k=0;k<particleCount;k++){if(particleLives[k]<=0)continue;dirty=true;const j=k*3;particleLives[k]-=dt;if(particleLives[k]<=0){particlePositions[j+1]=-1000;continue;}particleVelocities[j+1]-=dt*4;for(let a=0;a<3;a++)particlePositions[j+a]+=particleVelocities[j+a]*dt;}if(dirty)pg.attributes.position.needsUpdate=true;}
  if(scorePop){scorePopAge+=mode==='paused'?0:dt;tmp.set(scorePop.x,2.5+scorePopAge*.5,scorePop.z).project(camera);$('score-pop').style.left=(tmp.x+1)/2*innerWidth+'px';$('score-pop').style.top=(-tmp.y+1)/2*innerHeight+'px';$('score-pop').style.opacity=clamp(1-scorePopAge/1.6,0,1);if(scorePopAge>1.6){scorePop=null;$('score-pop').classList.remove('visible');}}
- if(mode!=='paused')animateHands(dt,elapsed);
+ if(!active&&mode!=='paused')animateHands(dt,elapsed);
 }
 function point(e){pointer.x=clamp(e.clientX,0,innerWidth);pointer.y=clamp(e.clientY,0,innerHeight);}
 function beginCharge(){if(mode!=='playing'||flight||cooldown>0||charging)return false;charging=true;charge=0;audio.init().catch(()=>{});return true;}
@@ -371,7 +415,7 @@ $('share-game').onclick=async()=>{const note=$('share-note'),field=$('share-url'
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 resetCows();
 const clock=new T.Clock();function loop(){requestAnimationFrame(loop);const raw=clock.getDelta(),dt=Math.min(raw,.065);update(dt,raw);renderer.info.reset();renderer.render(scene,camera);frame++;perfFrames++;const now=performance.now();if(now-perfStart>1000){measuredFps=perfFrames*1000/(now-perfStart);perfFrames=0;perfStart=now;perfSamples.push(measuredFps);if(perfSamples.length>12)perfSamples.shift();$('fps').textContent=Math.round(measuredFps)+' FPS';if(quality==='auto'&&mode==='playing'){adaptSamples++;if(adaptSamples>3&&measuredFps<54&&renderScale>.8){renderScale=Math.max(.8,renderScale-.15);renderer.setPixelRatio(renderScale);renderer.setSize(innerWidth,innerHeight);adaptSamples=0;}}}if(frame===3)$('loading').classList.add('hidden');}loop();
-window.muu={getState:()=>({version:'3.2.0',fps:Math.round(measuredFps),averageFps:Math.round(perfSamples.reduce((a,b)=>a+b,0)/(perfSamples.length||1)),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,quality,renderScale,mode,practice,score,caught,completed,combo,bestCombo,remaining,playTime,level,cable,charging,charge,target:target?.index??null,flight:flight?{type:flight.type,end:{x:flight.end.x,z:flight.end.z},age:flight.age,duration:flight.duration}:null,throws,hits,misses,escapes,perfects,cows:herd.map(c=>{const pos=new T.Vector3(c.x,1.56,c.z).project(camera);const lead=c.velocity*flightTime(.75,c.z),ahead=new T.Vector3(c.x+lead,1.56,c.z).project(camera);return {id:c.index,name:names[c.index],state:c.state,escape:c.escape,worldX:c.x,worldZ:c.z,velocity:c.velocity,mooPause:c.mooPause,mooTime:c.mooTime,jawAngle:c.jaw.rotation.z,basePoints:c.basePoints,x:(pos.x+1)/2*innerWidth,y:(-pos.y+1)/2*innerHeight,leadX:(ahead.x+1)/2*innerWidth,leadY:(-ahead.y+1)/2*innerHeight};})})};
+window.muu={getState:()=>({version:'3.2.1',fps:Math.round(measuredFps),averageFps:Math.round(perfSamples.reduce((a,b)=>a+b,0)/(perfSamples.length||1)),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,quality,renderScale,mode,practice,score,caught,completed,combo,bestCombo,remaining,playTime,level,cable,charging,charge,target:target?.index??null,flight:flight?{type:flight.type,end:{x:flight.end.x,z:flight.end.z},age:flight.age,duration:flight.duration}:null,throws,hits,misses,escapes,perfects,cows:herd.map(c=>{const pos=new T.Vector3(c.x,1.56,c.z).project(camera);const lead=c.velocity*flightTime(.75,c.z),ahead=new T.Vector3(c.x+lead,1.56,c.z).project(camera);return {id:c.index,name:names[c.index],state:c.state,escape:c.escape,worldX:c.x,worldZ:c.z,velocity:c.velocity,mooPause:c.mooPause,mooTime:c.mooTime,jawAngle:c.jaw.rotation.z,basePoints:c.basePoints,x:(pos.x+1)/2*innerWidth,y:(-pos.y+1)/2*innerHeight,leadX:(ahead.x+1)/2*innerWidth,leadY:(-ahead.y+1)/2*innerHeight};})})};
 setInterval(()=>{$('world').dataset.playtest=JSON.stringify(window.muu.getState());},200);
 
 if(import.meta.env.DEV&&window.parent!==window)setInterval(()=>window.parent.postMessage({type:'muu-state',state:window.muu.getState()},location.origin),150);
