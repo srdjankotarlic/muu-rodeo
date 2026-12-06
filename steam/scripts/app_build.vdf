@@ -1,0 +1,12 @@
+"AppBuild"
+{
+	"AppID" "APP_ID"
+	"Desc" "MUU. Cable Rodeo 4.0"
+	"ContentRoot" "../../release/"
+	"BuildOutput" "../output/"
+	"Depots"
+	{
+		"DEPOT_ID_WINDOWS" "depot_windows.vdf"
+		"DEPOT_ID_MAC" "depot_mac.vdf"
+	}
+}

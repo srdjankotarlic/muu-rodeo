@@ -1,0 +1,10 @@
+"DepotBuild"
+{
+	"DepotID" "DEPOT_ID_WINDOWS"
+	"FileMapping"
+	{
+		"LocalPath" "Muu Rodeo-win32-x64/*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+}
