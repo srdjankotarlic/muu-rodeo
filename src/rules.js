@@ -10,7 +10,7 @@ export function impactCow(cows, landing, radius, type, targetId, frameFraction=1
  let best = null;
  let closest = Infinity;
  for (const cow of cows) {
-  if (type === 'xlr' && (cow.state !== 'free' || targetId !== null)) continue;
+  if (type === 'xlr' && ((cow.state !== 'free' && cow.state !== 'abducted') || targetId !== null)) continue;
   if (type === 'dmx' && (cow.id !== targetId || cow.state !== 'tethered')) continue;
   // A cow recycling beyond the fence never crosses the field in one frame.
   if (cow.recycled && frameFraction < 1) continue;
@@ -26,3 +26,8 @@ export function impactCow(cows, landing, radius, type, targetId, frameFraction=1
 }
 export function award({base,combo,remainingEscape,perfect,distance}){const multiplier=1+Math.min(4,Math.floor((combo-1)/3))*.5,quick=remainingEscape>2?50:0,precision=perfect?35:0,range=distanceMultiplier(-distance);return {points:Math.round((base*2.5+quick+precision)*range*multiplier),multiplier,quick,precision,range};}
 export function escapeDrain(tracking,tension,difficultyValue){return (tracking?.63:1.4)*(1+(difficultyValue-1)*.30)*(tension>.8?1.25:1);}
+// Surprise rules: the encore doubles every catch in the last seconds, and
+// pulling a cow out of the saucer's beam pays a flat rescue bonus.
+export const FINALE_SECONDS=10;
+export const RESCUE_BONUS=400;
+export function finaleMultiplier(remaining,practice=false){return !practice&&remaining>0&&remaining<=FINALE_SECONDS?2:1;}

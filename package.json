@@ -1,8 +1,8 @@
 {
   "name": "muu-rodeo",
-  "version": "3.2.1",
+  "version": "4.0.0",
   "private": true,
-  "description": "XLR & DMX cable rodeo — a first-person ranch arcade game",
+  "description": "MUU. Cable Rodeo — a first-person XLR & DMX cable rodeo arcade game",
   "main": "electron.cjs",
   "author": "Muu Rodeo",
   "license": "UNLICENSED",
@@ -11,7 +11,9 @@
     "build": "vite build --base ./",
     "desktop": "electron .",
     "package:mac": "electron-packager . 'Muu Rodeo' --platform=darwin --arch=arm64 --out=release --overwrite --icon=assets/icon.icns --ignore='^/release$' --ignore='^/src$' --ignore='^/node_modules/(vite|@electron/packager)' --app-bundle-id=studio.muu.rodeo --app-category-type=public.app-category.games",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "package:win": "electron-packager . 'Muu Rodeo' --platform=win32 --arch=x64 --out=release --overwrite --ignore='^/release$' --ignore='^/src$' --ignore='^/node_modules/(vite|@electron/packager)'",
+    "package:linux": "electron-packager . 'Muu Rodeo' --platform=linux --arch=x64 --out=release --overwrite --ignore='^/release$' --ignore='^/src$' --ignore='^/node_modules/(vite|@electron/packager)'"
   },
   "dependencies": {
     "three": "^0.180.0"

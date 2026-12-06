@@ -19,3 +19,16 @@ html,body{overscroll-behavior:none;height:100%;height:100dvh}#world{touch-action
 
 .access-note{font-size:8px;letter-spacing:.8px;color:var(--lime);margin:16px 0 0;line-height:1.6}.home-links{display:flex;gap:24px;flex-wrap:wrap}.home-links .scores-link{margin-top:14px}#share-note{font-size:10px;line-height:1.5;color:var(--lime);margin:8px 0 0}#share-note:empty{display:none}#share-url{display:block;margin-top:8px;width:min(100%,360px);padding:8px;background:#17372d;border:1px solid #dcf57d77;color:#fff9e9;border-radius:3px;user-select:text;font-size:11px}.touch-mode #mobile-controls>span{bottom:170px}
 @media(max-height:520px) and (orientation:landscape){.hero{top:19%}.hero .intro{margin-bottom:8px}.access-note{font-size:7px;margin-top:8px}.home-links{position:absolute;left:390px;bottom:36px;width:190px;gap:6px;flex-direction:column}.home-links .scores-link{position:static;margin:0;padding:7px 0;text-align:left}.round-note{margin-top:8px}#share-note{font-size:8px}#share-url{font-size:9px;padding:4px}}
+/* 4.0 — surprises, juicier feedback */
+#event-banner{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);z-index:6;pointer-events:none;text-align:center;font-family:Oswald,Impact,sans-serif;font-size:clamp(64px,11vw,150px);font-weight:700;letter-spacing:-2px;line-height:1;color:var(--lime);text-shadow:0 6px 40px #0b221c99,0 0 2px #0b221c;opacity:0}
+#event-banner small{display:block;font-family:Manrope,Arial,sans-serif;font-size:clamp(11px,1.3vw,16px);font-weight:800;letter-spacing:3px;color:#fff9e9;margin-top:10px}
+#event-banner.show{animation:banner 2.4s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes banner{0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-4deg)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.06) rotate(1deg)}24%{transform:translate(-50%,-50%) scale(1) rotate(0)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
+#score-pop.visible{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.4)}100%{transform:translate(-50%,-50%) scale(1)}}
+#score-pop{text-shadow:0 2px 14px #17352880,0 0 24px #dcf57d55}
+.finale #timer-wrap #timer-ring{stroke:#ff7ad9}
+.finale #timer{color:#ff9be4!important;animation:beat .5s ease-in-out infinite alternate}
+.finale .score-panel strong{color:#fff;text-shadow:0 0 18px #ff7ad988}
+.finale #vignette{background:linear-gradient(180deg,rgba(40,10,50,.38),transparent 30%,transparent 62%,rgba(40,8,40,.6))}
+@keyframes beat{to{transform:scale(1.12)}}

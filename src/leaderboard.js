@@ -1,5 +1,5 @@
 export const SCORE_KEY='muu-scores-60-v1';
-export function cleanName(value){return String(value||'').normalize('NFKC').replace(/[\p{C}<>]/gu,'').trim().slice(0,20)||'Тонац';}
+export function cleanName(value){return String(value||'').normalize('NFKC').replace(/[\p{C}<>]/gu,'').trim().slice(0,20)||'Sound tech';}
 export function readScores(storage){try{const rows=JSON.parse(storage.getItem(SCORE_KEY)||'[]');return Array.isArray(rows)?rows.filter(r=>r&&typeof r.id==='string'&&Number.isFinite(r.score)&&r.score>=0&&r.score<=1000000&&Number.isFinite(r.caught)&&r.caught>=0).map(r=>({...r,name:cleanName(r.name),score:Math.round(r.score),caught:Math.round(r.caught),completed:Math.max(0,Math.round(r.completed||0))})).sort(sortScores).slice(0,20):[];}catch{return [];}}
 export function sortScores(a,b){return b.score-a.score||b.caught-a.caught||(a.date||'').localeCompare(b.date||'');}
 export function saveScore(storage,round,name){const rows=readScores(storage);if(rows.some(r=>r.id===round.id))return rows;const entry={id:round.id,name:cleanName(name),score:Math.max(0,Math.round(round.score)),caught:round.caught,completed:round.completed,date:round.date};const next=[...rows,entry].sort(sortScores).slice(0,20);storage.setItem(SCORE_KEY,JSON.stringify(next));storage.setItem('muu-player-name',entry.name);return next;}

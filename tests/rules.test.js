@@ -26,3 +26,14 @@ test('successful catches and points increase difficulty, with a bounded maximum'
 test('tracking reduces escape drain and a taut cable increases it',()=>{
  assert.ok(escapeDrain(true,.2,1)<escapeDrain(false,.2,1));assert.ok(escapeDrain(false,.95,1)>escapeDrain(false,.2,1));
 });
+import {finaleMultiplier,FINALE_SECONDS,RESCUE_BONUS} from '../src/rules.js';
+test('the encore doubles points only in the last seconds of a timed round',()=>{
+ assert.equal(finaleMultiplier(30),1);assert.equal(finaleMultiplier(FINALE_SECONDS),2);assert.equal(finaleMultiplier(3),2);
+ assert.equal(finaleMultiplier(3,true),1);assert.equal(finaleMultiplier(0),1);
+});
+test('a cow being abducted can still be lassoed with XLR, but not with DMX',()=>{
+ const cow={id:4,x:0,z:-3,state:'abducted'};
+ assert.equal(impactCow([cow],{x:0,z:-3},.78,'xlr',null),cow);
+ assert.equal(impactCow([cow],{x:0,z:-3},.78,'dmx',4),null);
+ assert.ok(RESCUE_BONUS>=300);
+});

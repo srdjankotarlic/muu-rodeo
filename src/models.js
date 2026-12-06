@@ -306,7 +306,7 @@ export function makeWorld(scene){
  }
  const wind=new T.Group();wind.position.set(-25,0,-32);scene.add(wind);for(const s of [-1,1]){const beam=cube(wind,iron,[s*.8,4,0],[.15,8,.15]);beam.rotation.z=s*.13;}cube(wind,iron,[0,4,0],[2.4,.1,.1]);const rotor=new T.Group();rotor.position.y=8;wind.add(rotor);for(let i=0;i<12;i++){const blade=cube(rotor,boards[2],[Math.sin(i*Math.PI/6)*1.3,Math.cos(i*Math.PI/6)*1.3,0],[.45,1.1,.06]);blade.rotation.z=-i*Math.PI/6+.3;}ell(rotor,iron,[0,0,.08],[.3,.3,.18]);
  // A small festival rig: the source of the cable cowboy's tools.
- const truss=mat('#44584f',{metalness:.65,roughness:.4});for(const x of [10,19]){cube(scene,truss,[x,2.7,-21],[.15,5.4,.15]);for(let y=.5;y<5;y+=.8){const diag=cube(scene,truss,[x,y,-21],[.08,.8,.08]);diag.rotation.z=.5;}}cube(scene,truss,[14.5,5.4,-21],[9,.18,.18]);const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;const sx=signCanvas.getContext('2d');sx.fillStyle='#193e31';sx.fillRect(0,0,1024,256);sx.fillStyle='#dff383';sx.font='bold 110px Arial';sx.textAlign='center';sx.fillText('MUU. LIVE',512,135);sx.font='24px Arial';sx.fillStyle='#f4e9d4';sx.fillText('R A N C H   S E S S I O N S',512,202);const st=new T.CanvasTexture(signCanvas);st.colorSpace=T.SRGBColorSpace;const sign=new T.Mesh(new T.PlaneGeometry(7.5,1.875),mat('#fff',{map:st}));sign.position.set(14.5,3.85,-20.9);scene.add(sign);for(const x of [11.3,14.5,17.7]){cube(scene,truss,[x,5,-20.8],[.5,.5,.5]);ell(scene,mat('#dcf57d',{emissive:'#dcf57d',emissiveIntensity:1.5}),[x,4.75,-20.75],[.15,.04,.15]);}for(const x of [10.5,18.5]){cube(scene,mat('#27382f'),[x,1,-20.5],[.9,2,.8]);for(const y of [.65,1.4]){const sp=new T.Mesh(new T.CircleGeometry(.31,24),mat('#16251f'));sp.position.set(x,y,-20.09);scene.add(sp);}}
+ const truss=mat('#44584f',{metalness:.65,roughness:.4});for(const x of [10,19]){cube(scene,truss,[x,2.7,-21],[.15,5.4,.15]);for(let y=.5;y<5;y+=.8){const diag=cube(scene,truss,[x,y,-21],[.08,.8,.08]);diag.rotation.z=.5;}}cube(scene,truss,[14.5,5.4,-21],[9,.18,.18]);const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;const sx=signCanvas.getContext('2d');sx.fillStyle='#193e31';sx.fillRect(0,0,1024,256);sx.fillStyle='#dff383';sx.font='bold 110px Arial';sx.textAlign='center';sx.fillText('MUU. LIVE',512,135);sx.font='24px Arial';sx.fillStyle='#f4e9d4';sx.fillText('R A N C H   S E S S I O N S',512,202);const st=new T.CanvasTexture(signCanvas);st.colorSpace=T.SRGBColorSpace;const signMat=mat('#fff',{map:st,emissive:'#ffffff',emissiveMap:st,emissiveIntensity:0});const sign=new T.Mesh(new T.PlaneGeometry(7.5,1.875),signMat);sign.position.set(14.5,3.85,-20.9);scene.add(sign);const lamp=mat('#dcf57d',{emissive:'#dcf57d',emissiveIntensity:1.5});for(const x of [11.3,14.5,17.7]){cube(scene,truss,[x,5,-20.8],[.5,.5,.5]);ell(scene,lamp,[x,4.75,-20.75],[.15,.04,.15]);}for(const x of [10.5,18.5]){cube(scene,mat('#27382f'),[x,1,-20.5],[.9,2,.8]);for(const y of [.65,1.4]){const sp=new T.Mesh(new T.CircleGeometry(.31,24),mat('#16251f'));sp.position.set(x,y,-20.09);scene.add(sp);}}
  // Low foothills, darker tree line, then the pale distant ridges.
  for(let k=0;k<4;k++){
   const geometry=new T.PlaneGeometry(360,84,104,16);
@@ -357,6 +357,18 @@ export function makeWorld(scene){
  tree(2.5,-27.4,1.17,9);
  tree(5.7,-29.9,.9,10);
  const grassMat=mat('#899156',{side:T.DoubleSide});
+ // Wind: blades bend by height, with gusts rolling across the field.
+ const windTime={value:0};
+ grassMat.onBeforeCompile=shader=>{shader.uniforms.windTime=windTime;shader.vertexShader='uniform float windTime;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  #ifdef USE_INSTANCING
+  vec2 origin=instanceMatrix[3].xz;
+  #else
+  vec2 origin=vec2(0.);
+  #endif
+  float gust=sin(windTime*.9+origin.x*.11+origin.y*.07)*.5+.5;
+  float sway=sin(windTime*2.3+origin.x*.6+origin.y*.4)*(.10+gust*.22);
+  transformed.x+=sway*position.y*position.y*3.2;
+  transformed.z+=sway*.4*position.y;`);};
  const grassGeo=new T.BufferGeometry();
  grassGeo.setAttribute('position',new T.Float32BufferAttribute([
   -.12,0,0,.01,0,0,-.16,.36,.01, -.02,0,0,.075,0,0,.10,.53,.04,
@@ -390,5 +402,5 @@ export function makeWorld(scene){
  // Dust motes catch the last light.
  const dustGeo=new T.BufferGeometry(),dustArr=new Float32Array(200*3);for(let i=0;i<200;i++){dustArr[i*3]=(Math.random()-.5)*50;dustArr[i*3+1]=Math.random()*6+.3;dustArr[i*3+2]=(Math.random()-.5)*45;}dustGeo.setAttribute('position',new T.BufferAttribute(dustArr,3));const dust=new T.Points(dustGeo,new T.PointsMaterial({color:'#f6e3ad',size:.035,transparent:true,opacity:.45,depthWrite:false}));scene.add(dust);
  combine(root,new Set([rotor,dust,ground,fieldMesh]));combine(rotor);
- return {root,rotor,dust};
+ return {root,rotor,dust,lamp,signMat,wind:windTime};
 }

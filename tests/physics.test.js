@@ -41,3 +41,15 @@ test('a hoof stays planted during stance and lifts when stepping forward', () =>
  hoofStep(.81, 1.2, .21, step);
  assert.ok(step[1] > .2);
 });
+
+import {Rope} from '../src/physics.js';
+test('a slack rope sags below the straight line and a short rope pulls taut', () => {
+ const a = {x: 0, y: 2, z: 0}, b = {x: 10, y: 2, z: 0};
+ const slack = new Rope(21); slack.reset(a, b);
+ for (let i = 0; i < 240; i++) slack.step(1/60, a, b, 12);
+ assert.ok(slack.p[10*3+1] < 0.6, 'midpoint hangs well below the anchors');
+ const taut = new Rope(21); taut.reset(a, b);
+ for (let i = 0; i < 240; i++) taut.step(1/60, a, b, 10);
+ assert.ok(taut.p[10*3+1] > 1.4, 'a rope no longer than the gap stays nearly straight');
+ assert.ok(slack.p[10*3+1] >= .029, 'the rope never sinks through the ground');
+});
