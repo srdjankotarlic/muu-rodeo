@@ -74,7 +74,7 @@ export function makeCow(index=0){
  const cream = mat(index === 3 ? '#59453b' : '#ddcdba');
  const brown = mat(dark), skin = mat(index === 1 || index === 5 ? '#63504c' : '#ba8579');
  const black = mat('#191414'), hoof = mat('#3a322e');
- const surface=mat('#fff',{map:fur.map,vertexColors:true,roughness:.78});const atlas={fur,surface};
+ const surface=new T.MeshPhysicalMaterial({color:'#fff',map:fur.map,vertexColors:true,roughness:.82,sheen:.85,sheenRoughness:.55,sheenColor:new T.Color('#fff1dc'),bumpMap:fur.map,bumpScale:1.2});const atlas={fur,surface};
  loft(body,[
   [-1.28,1.58,.02,.02],[-1.18,1.62,.35,.36],[-.96,1.64,.48,.50],
   [-.66,1.60,.48,.48],[-.25,1.57,.57,.54],[.22,1.60,.60,.56],
@@ -224,9 +224,11 @@ export function makeWorld(scene){
   const edge = Math.hypot(wx / 22, (wz + 1) / 11);
   const contour = edge + .065 * Math.sin(wx*.48 + wz*.21) + .025 * Math.cos(wz*1.5 - wx*.4);
   const mix = T.MathUtils.smoothstep(contour,.73,1.17);
+  let rut = 0;
+  for (const lane of [5, 1, -3]) rut += Math.exp(-((wz - lane) ** 2) / .9) * (.55 + .45 * Math.sin(wx * 2.7 + lane) * Math.sin(wx * 7.1));
   const grain = (random()-.5)*16 + Math.sin(wx*.39+wz*.55)*3 + Math.cos(wx*1.8-wz*.68)*2;
   const i = (y*size+x)*4;
-  for(let c=0;c<3;c++) paint.data[i+c] = T.MathUtils.lerp(earth[c],meadow[c],mix)+grain;
+  for(let c=0;c<3;c++) paint.data[i+c] = (T.MathUtils.lerp(earth[c],meadow[c],mix)+grain)*(1-rut*.13*(1-mix));
   paint.data[i+3]=255;
  }
  field.putImageData(paint,0,0);
@@ -242,7 +244,7 @@ export function makeWorld(scene){
  ground.position.y=-.026;
  ground.receiveShadow=true;
  scene.add(ground);
- const fieldMesh=new T.Mesh(new T.PlaneGeometry(62,48),mat('#fff',{map:fieldTexture}));
+ const fieldMesh=new T.Mesh(new T.PlaneGeometry(62,48),mat('#fff',{map:fieldTexture,bumpMap:fieldTexture,bumpScale:2.2,roughness:.95}));
  fieldMesh.rotation.x=-Math.PI/2;
  fieldMesh.position.set(0,0,-4);
  fieldMesh.receiveShadow=true;
@@ -319,7 +321,14 @@ export function makeWorld(scene){
    positions.setY(i,Math.max(0,relief*Math.pow(Math.max(0,1-(z/42)**2),1.7)));
   }
   geometry.computeVertexNormals();
-  const hill=new T.Mesh(geometry,mat(['#5f7455','#687e69','#7a8e80','#9aa398'][k]));
+  const hillColor=new T.Color(['#617a54','#6c8467','#7f9384','#a1a99c'][k]),patch=new T.Color(),hc=[];
+  for(let i=0;i<positions.count;i++){const x=positions.getX(i),z=positions.getZ(i),y=positions.getY(i);
+   const n=Math.sin(x*.13+z*.31+k)*.5+Math.sin(x*.047-z*.11+k*3)*.5+Math.sin(x*.31+z*.07)*.25;
+   patch.copy(hillColor).offsetHSL(n*.018,n*.05,n*.035+Math.min(.06,y*.004)-(k<2?.0:.0));
+   if(k<2&&n>.55)patch.lerp(new T.Color('#b9a35e'),.35);
+   hc.push(patch.r,patch.g,patch.b);}
+  geometry.setAttribute('color',new T.Float32BufferAttribute(hc,3));
+  const hill=new T.Mesh(geometry,mat('#ffffff',{vertexColors:true,roughness:.95}));
   hill.position.set(0,-.65,-63-k*32);
   scene.add(hill);
  }
@@ -375,20 +384,35 @@ export function makeWorld(scene){
   .045,0,0,.13,0,0,.23,.27,.028
  ],3));
  grassGeo.computeVertexNormals();
- const grass=new T.InstancedMesh(grassGeo,grassMat,1800);
+ {const pos=grassGeo.attributes.position,tint=[];for(let i=0;i<pos.count;i++){const t=Math.min(1,pos.getY(i)/.5);tint.push(.42+.58*t,.48+.52*t,.36+.5*t);}grassGeo.setAttribute('color',new T.Float32BufferAttribute(tint,3));}
+ grassMat.vertexColors=true;
+ const grassCount=5200;
+ const grass=new T.InstancedMesh(grassGeo,grassMat,grassCount);
  const d=new T.Object3D(), shade=new T.Color();
- for(let i=0;i<1800;i++){
+ for(let i=0;i<grassCount;i++){
   let x=(random()-.5)*94,z=(random()-.5)*70-9;
-  if(Math.abs(x)<22&&z>-13&&z<5)z=random()<.55?-13.2-random()*3:6+random()*7;
+  const near=i%3===0;
+  if(near){x=(random()-.5)*34;z=6.5+random()*6;}
+  else if(Math.abs(x)<22&&z>-13&&z<5)z=random()<.55?-13.2-random()*3:6+random()*7;
   d.position.set(x,0,z);
-  d.rotation.set(0,random()*Math.PI,0);
-  d.scale.setScalar(.28+random()*.89);
+  d.rotation.set((random()-.5)*.25,random()*Math.PI,(random()-.5)*.25);
+  d.scale.setScalar((near?.35:.28)+random()*(near?.75:.89));
   d.updateMatrix();
   grass.setMatrixAt(i,d.matrix);
-  shade.set(i%3===0?'#c6b37a':i%3===1?'#a7b080':'#c8ca97');
+  shade.set(i%3===0?'#d8c283':i%3===1?'#b4c084':'#d6d6a0');
   grass.setColorAt(i,shade);
  }
  scene.add(grass);
+ const flowerGeo=new T.SphereGeometry(.03,6,4),flowerMat=mat('#fff',{roughness:.6,emissive:'#221a10',emissiveIntensity:.2});
+ const flowers=new T.InstancedMesh(flowerGeo,flowerMat,700),petal=new T.Color();
+ for(let i=0;i<700;i++){
+  let x=(random()-.5)*80,z=6+random()*9;
+  if(i%2){x=(random()-.5)*90;z=-14-random()*14;}
+  d.position.set(x,.1+random()*.16,z);d.rotation.set(0,0,0);d.scale.setScalar(.7+random()*.9);d.updateMatrix();
+  flowers.setMatrixAt(i,d.matrix);
+  petal.set(['#f6f1e4','#f4d35e','#c9a0dc','#f08a5d','#ffffff'][i%5]);flowers.setColorAt(i,petal);
+ }
+ scene.add(flowers);
  const rockMat=mat('#918473'),rockGeo=new T.DodecahedronGeometry(.35,0);
  for(let i=0;i<28;i++){
   const x=(random()-.5)*63, z=-12-random()*29;

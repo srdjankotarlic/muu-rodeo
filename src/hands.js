@@ -259,13 +259,13 @@ export function makeHands(camera) {
  camera.add(group);
  const leather = leatherTexture();
  const mats = {
-  glove: new THREE.MeshStandardMaterial({color: '#c08c5c', map: leather, roughness: .72, metalness: 0}),
-  finger: new THREE.MeshStandardMaterial({color: '#a87648', map: leather, roughness: .66, metalness: 0}),
+  glove: new THREE.MeshStandardMaterial({color: '#c08c5c', map: leather, bumpMap: leather, bumpScale: 1.6, roughness: .62, metalness: 0}),
+  finger: new THREE.MeshStandardMaterial({color: '#a87648', map: leather, bumpMap: leather, bumpScale: 1.6, roughness: .58, metalness: 0}),
   cuff: new THREE.MeshStandardMaterial({color: '#9c6c44', map: leather, roughness: .7, side: THREE.DoubleSide}),
   stitch: new THREE.MeshStandardMaterial({color: '#f0dcb4', roughness: .9}),
   brass: new THREE.MeshStandardMaterial({color: '#d4a64e', metalness: .85, roughness: .3}),
   skin: new THREE.MeshStandardMaterial({color: '#ffffff', map: skinTexture(), roughness: .62, side: THREE.DoubleSide}),
-  flannel: new THREE.MeshStandardMaterial({color: '#ffffff', map: flannelTexture(), roughness: .93, side: THREE.DoubleSide}),
+  flannel: (() => { const t = flannelTexture(); return new THREE.MeshPhysicalMaterial({color: '#ffffff', map: t, bumpMap: t, bumpScale: 1.2, roughness: .95, sheen: .6, sheenRoughness: .8, sheenColor: new THREE.Color('#ffd8c0'), side: THREE.DoubleSide}); })(),
   rubber: new THREE.MeshStandardMaterial({color: '#1f2220', roughness: .5}),
   metal: new THREE.MeshStandardMaterial({color: '#c9c8bc', metalness: .8, roughness: .26}),
   darkMetal: new THREE.MeshStandardMaterial({color: '#55564f', metalness: .6, roughness: .4}),
